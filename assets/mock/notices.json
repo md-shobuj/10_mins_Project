@@ -1,0 +1,136 @@
+{
+  "notices": [
+    {
+      "id": "n_006",
+      "category": "exams",
+      "title_en": "Exam routine published",
+      "title_bn": "পরীক্ষার রুটিন প্রকাশিত হয়েছে",
+      "body_en": "The final term exam routine for Science and Commerce batches is now live. Download the PDF schedule and verify your subject dates before Thursday.",
+      "body_bn": "বিজ্ঞান ও ব্যবসায় শিক্ষা বিভাগের চূড়ান্ত পরীক্ষার রুটিন প্রকাশিত হয়েছে। বৃহস্পতিবারের আগে পিডিএফ রুটিন ডাউনলোড করে আপনার বিষয়ের তারিখ মিলিয়ে নিন।",
+      "published_at": "08:30:00",
+      "is_read": false,
+      "attachment_url": "https://10minuteschool.com/",
+      "attachment_label_en": "Exam Routine PDF",
+      "attachment_label_bn": "পরীক্ষার রুটিন পিডিএফ"
+    },
+    {
+      "id": "n_001",
+      "category": "classes",
+      "title_en": "Class rescheduled",
+      "title_bn": "ক্লাসের সময় পরিবর্তন",
+      "body_en": "Tomorrow's Math class moves from 4 PM to 5 PM.",
+      "body_bn": "আগামীকালের গণিত ক্লাস বিকাল ৪টার বদলে ৫টায় হবে।",
+      "published_at": "09:45:00",
+      "is_read": false
+    },
+    {
+      "id": "n_003",
+      "category": "exams",
+      "title_en": "Exam reminder",
+      "title_bn": "পরীক্ষার অনুস্মারক",
+      "body_en": "Model Test 2 starts tomorrow at 10 AM. Be ready 10 minutes early.",
+      "body_bn": "মডেল টেস্ট ২ আগামীকাল সকাল ১০টায় শুরু হবে। ১০ মিনিট আগে প্রস্তুত থাকুন।",
+      "published_at": "16:00:01",
+      "is_read": false
+    },
+    {
+      "id": "n_007",
+      "category": "classes",
+      "title_en": "New live class added",
+      "title_bn": "নতুন লাইভ ক্লাস যুক্ত হয়েছে",
+      "body_en": "A special Physics problem-solving live session has been added for Friday at 8 PM. Join with your chapter 4 lecture sheet ready.",
+      "body_bn": "শুক্রবার রাত ৮টায় পদার্থবিজ্ঞানের একটি বিশেষ প্রবলেম-সলভিং লাইভ ক্লাস যুক্ত করা হয়েছে। অধ্যায় ৪-এর লেকচার শিট সাথে নিয়ে যুক্ত হোন।",
+      "published_at": "10:15:00",
+      "is_read": false,
+      "attachment_url": "https://10minuteschool.com/",
+      "attachment_label_en": "Chapter 4 Lecture Sheet",
+      "attachment_label_bn": "অধ্যায় ৪ লেকচার শিট"
+    },
+    {
+      "id": "n_008",
+      "category": "general",
+      "title_en": "Parent-teacher feedback session",
+      "title_bn": "অভিভাবক-শিক্ষক মতবিনিময় সভা",
+      "body_en": "Monthly progress discussions with batch mentors will take place this Saturday from 11 AM to 1 PM online.",
+      "body_bn": "ব্যাচ মেন্টরদের সাথে মাসিক অগ্রগতি আলোচনা আগামী শনিবার সকাল ১১টা থেকে দুপুর ১টা পর্যন্ত অনলাইনে অনুষ্ঠিত হবে।",
+      "published_at": "11:20:00",
+      "is_read": false
+    },
+    {
+      "id": "n_002",
+      "category": "general",
+      "title_en": "Holiday notice",
+      "title_bn": "ছুটির বিজ্ঞপ্তি",
+      "body_en": "Classes will be off on Monday for the national holiday.",
+      "body_bn": "জাতীয় ছুটির কারণে সোমবার ক্লাস বন্ধ থাকবে।",
+      "published_at": "11:59:59",
+      "is_read": true
+    },
+    {
+      "id": "n_009",
+      "category": "exams",
+      "title_en": "Quiz leaderboard updated",
+      "title_bn": "কুইজ লিডারবোর্ড আপডেট হয়েছে",
+      "body_en": "Weekly Chemistry quiz results and explanations are now published. Review your incorrect answers to prepare for the monthly model test.",
+      "body_bn": "সাপ্তাহিক রসায়ন কুইজের ফলাফল ও ব্যাখ্যা প্রকাশিত হয়েছে। মাসিক মডেল টেস্টের প্রস্তুতির জন্য ভুল উত্তরগুলো রিভিউ করে নিন।",
+      "published_at": "13:10:00",
+      "is_read": true,
+      "attachment_url": "https://10minuteschool.com/",
+      "attachment_label_en": "View Quiz Solutions",
+      "attachment_label_bn": "কুইজের সমাধান দেখুন"
+    },
+    {
+      "id": "n_010",
+      "category": "classes",
+      "title_en": "Biology practical notes uploaded",
+      "title_bn": "জীববিজ্ঞান ব্যবহারিক নোট আপলোড হয়েছে",
+      "body_en": "Labeled diagrams and viva questions for upcoming Biology practical classes are now available in the study materials tab.",
+      "body_bn": "আসন্ন জীববিজ্ঞান ব্যবহারিক ক্লাসের চিহ্নিত চিত্র ও ভাইভা প্রশ্নগুলো স্টাডি ম্যাটেরিয়ালস ট্যাবে যুক্ত করা হয়েছে।",
+      "published_at": "14:40:00",
+      "is_read": true,
+      "attachment_url": "https://10minuteschool.com/",
+      "attachment_label_en": "Practical Notes Guide",
+      "attachment_label_bn": "ব্যবহারিক নোট গাইড"
+    },
+    {
+      "id": "n_011",
+      "category": "general",
+      "title_en": "Fee reminder",
+      "title_bn": "মাসিক ফি অনুস্মারক",
+      "body_en": "Kindly complete your monthly batch subscription renewal by the 10th to keep uninterrupted access to live classes and quizzes.",
+      "body_bn": "লাইভ ক্লাস ও কুইজে নিরবচ্ছিন্ন প্রবেশাধিকার রাখতে অনুগ্রহ করে ১০ তারিখের মধ্যে মাসিক ব্যাচ সাবস্ক্রিপশন নবায়ন করুন।",
+      "published_at": "15:25:00",
+      "is_read": true
+    },
+    {
+      "id": "n_004",
+      "category": "general",
+      "title_en": "App update available",
+      "title_bn": "অ্যাপের নতুন সংস্করণ এসেছে",
+      "body_en": "Update the app to get the latest fixes and features.",
+      "body_bn": "সর্বশেষ ফিক্স ও ফিচার পেতে অ্যাপ আপডেট করুন।",
+      "published_at": "17:30:00",
+      "is_read": true
+    },
+    {
+      "id": "n_012",
+      "category": "exams",
+      "title_en": "OMR practice sheet instructions",
+      "title_bn": "ওএমআর অনুশীলন শিট নির্দেশিকা",
+      "body_en": "Use a black ballpoint pen when filling out the OMR practice sheet during offline model tests at the learning centre.",
+      "body_bn": "লার্নিং সেন্টারে অফলাইন মডেল টেস্টের সময় ওএমআর অনুশীলন শিট পূরণ করতে কালো বলপয়েন্ট কলম ব্যবহার করুন।",
+      "published_at": "18:05:00",
+      "is_read": true
+    },
+    {
+      "id": "n_005",
+      "category": "classes",
+      "title_en": "Live class recording available",
+      "title_bn": "লাইভ ক্লাসের রেকর্ডিং পাওয়া যাচ্ছে",
+      "body_en": "Yesterday's English class recording is now available.",
+      "body_bn": "গতকালের ইংরেজি ক্লাসের রেকর্ডিং এখন পাওয়া যাচ্ছে।",
+      "published_at": "19:00:00",
+      "is_read": true
+    }
+  ]
+}
