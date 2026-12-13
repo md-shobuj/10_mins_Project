@@ -1,18 +1,31 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:notice_101/app.dart';
+import 'package:notice_101/core/storage/local_storage_provider.dart';
+import 'package:notice_101/features/notices/data/providers/notice_data_providers.dart';
+import 'package:notice_101/features/notices/domain/repositories/notice_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const _Notice101BootstrapApp());
-}
+  await EasyLocalization.ensureInitialized();
+  final sharedPreferences = await SharedPreferences.getInstance();
 
-class _Notice101BootstrapApp extends StatelessWidget {
-  const _Notice101BootstrapApp();
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(body: Center(child: Text('Notice 101'))),
-    );
-  }
+  runApp(
+    EasyLocalization(
+      supportedLocales: const <Locale>[Locale('en'), Locale('bn')],
+      path: 'assets/translations',
+      fallbackLocale: const Locale('en'),
+      child: ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(sharedPreferences),
+          noticeRepositoryProvider.overrideWith(
+            (ref) => ref.watch(noticeRepositoryImplProvider),
+          ),
+        ],
+        child: const Notice101App(),
+      ),
+    ),
+  );
 }
