@@ -1,38 +1,66 @@
-# Notice 101
-
-A calm, accessible, bilingual (English & Bangla) school notice board built on a single screen with Flutter, Dart 3, Riverpod codegen, GoRouter, Dio (Interceptor + Mock Adapter), Freezed, and EasyLocalization.
+<div align="center">
+  <img src="assets/branding/splash_logo.png" alt="Notice 101 App Icon" width="96" />
+  <h1>Notice 101</h1>
+  <p>
+    A calm, accessible, bilingual (<strong>English &amp; বাংলা</strong>) single-screen school notice board built with
+    <strong>Flutter</strong>, <strong>Dart 3</strong>, <strong>Riverpod 3 Codegen</strong>, <strong>GoRouter</strong>,
+    <strong>Dio (Interceptor + Mock Adapter)</strong>, <strong>Freezed</strong>, and <strong>EasyLocalization</strong>.
+  </p>
+  <p>
+    <a href="https://drive.google.com/file/d/1375xWzOj0XTqiXA80AEd2uA4_1Qz6nJi/view?usp=sharing">
+      <strong>&#9654;&#65039; Watch Screen Recording Demo (1m 14s — Google Drive)</strong>
+    </a>
+  </p>
+</div>
 
 ---
 
-## Implemented Scope
+## Demo & Real-Device Screenshots (iPhone 17 Pro)
 
-### Core (Must-Have)
-- **Single-screen notice board** (`go_router` bound to `/notices`, no separate detail screen).
-- **Repository + Dio Interceptor + Dio Mock Adapter**:
-  - `NoticeDioInterceptor` injects standard client headers (`Accept`, `X-Client-App`, monotonic `X-Request-Id`), enforces real-time `connectivity_plus` offline rejection, and emits debug-only structured logs (`dart:developer`).
-  - `NoticeMockAdapter` (`HttpClientAdapter`) implements the full mock REST contract:
-    - `GET /notices` (`200 { server_time, notices }`)
-    - `GET /notices?filter=unread` (`200 { server_time, notices }`)
-    - `POST /notices/{id}/read` (`200 { id, is_read: true }`)
-    - `POST /notices/read-all` (`200 { updated }`)
-    - `POST /notices/{id}/unread` (`200 { id, is_read: false }` for bonus swipe/undo)
-- **All required screen states**:
-  - **Loading State:** Calm theme-aware shimmer skeleton placeholders visible for the full 5-second fetch delay.
-  - **Success State:** Unread cards stand out without color alone (bold typography, `"New"` pill, unread dot, elevated border weight, `Semantics`), read cards calmly fade back, pull-to-refresh enabled.
-  - **Empty State:** `"No notices yet"` when the server returns an empty list, and `"You're all caught up"` on the `Unread` filter when every notice is read.
-  - **Error State:** Friendly `"Couldn't load notices"` view with working **Retry**, triggered either by turning off device internet (`connectivity_plus`) **or** via the deterministic debug switch (*Fail next load once*).
-- **Optimistic Updates, Rollback, Double-Tap Guard & Haptics**:
-  - Tapping an unread notice expands it in place, marks it read immediately, and decrements the unread count badge at once.
-  - **Mark all read** updates optimistically and rolls back **only** previously unread notices on failure.
-  - Failed saves roll back kindly with a typed floating `AppToast` (`#0F2530`, semantic icon, **RETRY** action, zero raw errors) and subtle `AppHaptics` feedback.
-  - Double-tap and concurrent-refresh guards prevent duplicate `POST`/`GET` requests while mutations or refreshes are in flight.
-- **Persistent Read State**: In-memory read flags in the mock API stay synchronized with `SharedPreferences` (`Map<String, bool>` overrides) so both read and unread changes survive app restarts.
-- **Bilingual (EN & BN) + Light & Dark Theme**: Zero hardcoded user-facing strings (compile-time safe `LocaleKeys` + `easy_localization`), zero hardcoded colors/spacing (`ThemeExtension`).
+> **Screen Recording Demo (1m 14s):** [Watch Full App Walkthrough on Google Drive](https://drive.google.com/file/d/1375xWzOj0XTqiXA80AEd2uA4_1Qz6nJi/view?usp=sharing)
 
-### Bonus Features Implemented
-1. **Category filter chips** (`Exams`, `Classes`, `General`) alongside `All` and `Unread (count)`.
-2. **Swipe to mark read / unread with Undo** (non-destructive snap-back `Dismissible`, `UNDO` toast, rollback on save failure).
-3. **Attachment chip** rendered inside expanded notices that include a validated `http/https` link, launching externally via `url_launcher` with safe fallback toast.
+### 1. Launch, Loading & Core Notice Board Flow (Light Mode — English)
+
+| Native Splash | Loading Skeleton (5s) | Notices List (Unread vs Read) | In-Place Expand & Attachment |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/media/01_splash_screen.png" alt="Native Splash Screen" width="210" /> | <img src="docs/media/02_loading_skeleton.png" alt="Loading State Skeleton" width="210" /> | <img src="docs/media/03_notices_light_en.png" alt="Notices List Light Mode" width="210" /> | <img src="docs/media/04_notice_expanded_attachment.jpg" alt="Notice Opened In Place with Attachment Chip" width="210" /> |
+
+### 2. Rollback, Empty, Error & Deterministic Reviewer Controls
+
+| Save Failed Rollback + Retry | Empty State (`No notices yet`) | Unread Caught Up + Toast | Offline / Load Error + Retry |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/media/05_save_failed_rollback.png" alt="Save Failed Rollback Toast" width="210" /> | <img src="docs/media/06_empty_no_notices.png" alt="Empty State No Notices Yet" width="210" /> | <img src="docs/media/07_empty_all_caught_up.png" alt="Unread Filter All Caught Up" width="210" /> | <img src="docs/media/08_error_state_en.png" alt="Error State with Retry" width="210" /> |
+
+### 3. Preferences, Dark Mode & Bilingual (বাংলা) Support
+
+| Preferences & Mock Controls | Dark Mode Error (বাংলা) | Unread Caught Up (বাংলা) | Notices & In-Place Expand (বাংলা Dark) |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/media/09_preferences_and_debug_sheet.jpg" alt="Preferences and Mock Controls Sheet" width="210" /> | <img src="docs/media/10_error_state_dark_bn.png" alt="Dark Mode Error State in Bangla" width="210" /> | <img src="docs/media/11_caught_up_dark_bn.png" alt="All Caught Up Dark Mode Bangla" width="210" /> | <img src="docs/media/13_notice_expanded_dark_bn.png" alt="In-Place Notice Expansion Dark Mode Bangla" width="210" /> |
+
+<details>
+<summary>View Dark Mode Bangla Full Notices List Screenshot</summary>
+<p align="center">
+  <img src="docs/media/12_notices_dark_bn.png" alt="Dark Mode Bangla Notices List" width="240" />
+</p>
+</details>
+
+---
+
+## Implemented Scope & Requirement Coverage
+
+| Area | Specification Requirement | Status & Implementation |
+| :--- | :--- | :--- |
+| **Single Screen** | Single screen, no separate detail screen (`go_router`) | Done — `/notices` bound via `appRouterProvider` (`lib/core/router/app_router.dart`) |
+| **Mock REST API** | Repository + Dio Mock Adapter + 5s delay + 12 EN/BN notices | Done — `NoticeDioInterceptor` + `NoticeMockAdapter` (`GET /notices`, `GET /notices?filter=unread`, `POST /notices/{id}/read`, `POST /notices/{id}/unread`, `POST /notices/read-all`) |
+| **All 4 Screen States** | Loading (5s skeleton), Success, Empty (`No notices yet` & `You're all caught up`), Error + Retry | Done — verified visually on iPhone 17 Pro, in 8 pixel-exact 0px Goldens, and via live `connectivity_plus` offline detection |
+| **Non-Color Unread Cues** | Obvious without color alone | Done — bold title typography, `"New"` pill badge, unread dot, thicker card border, high-contrast icon tile, and screen-reader `Semantics` |
+| **Optimistic UI & Rollback** | Instant mark-read on expand, Mark all read, rollback + Retry toast, double-tap guard | Done — optimistic updates with `inFlightNoticeIds` & `isMarkingAll` guards, rollback collapse matching wireframe, floating `AppToast` with `RETRY`, zero raw errors |
+| **Persistence** | Survives app restart + synchronized in-memory mock flags | Done — `NoticeLocalStorage` (`SharedPreferences` `Map<String, bool>`) with corrupted-JSON resilience |
+| **Bilingual & Theme** | English & Bangla (`easy_localization`), Light & Dark from theme, zero hardcoded text/colors | Done — compile-time `LocaleKeys` (57/57 parity tested), `AppColorsExtension` (WCAG AA+ contrast including Dark Mode swipe) & `AppSpacingExtension` |
+| **Bonus: Category Chips** | Filter by Exams, Classes, General | Done — combines cleanly with `All` / `Unread` and shows category-specific empty view when other categories still have unread notices |
+| **Bonus: Swipe + Undo** | Swipe to toggle read/unread with Undo | Done — non-destructive snap-back `Dismissible`, idempotent `UNDO` toast (`setReadStateForUndo`), subtle `AppHaptics` |
+| **Bonus: Attachment Chip** | Render attachment chip when notice has a validated link | Done — strict `http/https` + non-empty host validation, opens via `url_launcher` with localized failure fallback toast |
+| **Native Branding** | Relevant launcher icon & zero-flash native splash | Done — custom Notice 101 icon (`flutter_launcher_icons`, Android adaptive + iOS) & Light/Dark splash (`flutter_native_splash`, Android 12+ & iOS with `preserve`/`remove`) |
 
 ---
 
@@ -40,7 +68,7 @@ A calm, accessible, bilingual (English & Bangla) school notice board built on a 
 
 ### Prerequisites
 - Flutter stable SDK (`3.41.x` / Dart `3.11+`)
-- An Android emulator, iOS simulator, or physical phone
+- An iOS simulator, Android emulator, or physical mobile device
 
 ### Commands
 ```bash
@@ -50,102 +78,90 @@ flutter pub get
 # 2. (Optional) Regenerate Riverpod / Freezed / JSON files after edits
 dart run build_runner build --delete-conflicting-outputs
 
-# 3. Run the app
+# 3. Launch the app
 flutter run
 
-# 4. Run static analysis and formatting checks
+# 4. Run static analysis & formatting checks
 flutter analyze
 dart format --output=none --set-exit-if-changed .
 
-# 5. Run all Unit, Widget, Asset, Golden (0px diff), and E2E tests
+# 5. Run the complete automated test suite (48 tests: Unit, Widget, Asset Parity, 8 Goldens, E2E)
 flutter test
 
-# 6. Run full device/emulator integration test
+# 6. Run live device/emulator integration test
 flutter test integration_test/notice_board_integration_test.dart
 ```
 
-### Verifying Every State Quickly (Without Editing Code)
+### Fast Reviewer Verification Guide (No Code Edits Required)
 Tap the **tune/sliders icon** in the top-right AppBar to open **Preferences & Test Controls**:
-- **Language / Dark mode** toggles for live English ↔ বাংলা and Light ↔ Dark verification.
-- **Fail next load once** → tap *Refresh now* (or pull to refresh) → verifies **Error State** + **Retry**.
-- **Fail next save once** → tap an unread notice or **Mark all read** → verifies **Optimistic Rollback** + **Retry toast**.
-- **Return empty list once** → refresh → verifies **"No notices yet"** empty state.
-- **5-second loading delay** → enabled by default per brief to verify skeleton loading; toggle off for `0.5s` during rapid interaction checks.
-- **Reset saved read states** → clears local storage overrides and restores initial mock flags.
-- Turning off device Wi-Fi/internet also triggers **Error State** via `NoticeDioInterceptor` + `connectivity_plus`, and reconnecting + tapping **Retry** recovers cleanly.
+- **Language (`বাংলা` / `EN`)** & **Dark mode**: Switch live between English/Bangla and Light/Dark themes (theme preference persists across restarts).
+- **Fail next load once** → tap **Refresh now** (or pull to refresh) → triggers **Error State**, then resets automatically so **Retry** recovers cleanly.
+- **Fail next save once** → tap an unread notice or **Mark all read** → triggers **Optimistic Rollback** (collapses back to unread) + floating **Retry** toast.
+- **Return empty list once** → refresh → verifies the **"No notices yet"** Empty State.
+- **5-second loading delay** → enabled by default per brief so skeleton loading is clearly visible for 5 seconds; toggle off for `0.5s` during rapid manual testing.
+- **Reset saved read states** → clears local overrides and reloads the initial mock read flags.
+- **Real Offline Test**: Turn off Wi-Fi/internet on the device/emulator → `NoticeDioInterceptor` (`connectivity_plus`) rejects requests cleanly into **Error State**; reconnect and tap **Retry** to recover.
 
 ---
 
-## Architecture & Engineering Principles
+## Architecture & Engineering Quality
 
 Strict feature-first Clean Architecture (`features/notices/{data,domain,presentation}`):
 
 ```text
 lib/
-├── main.dart                     # Composition root (ProviderScope overrides + EasyLocalization)
-├── app.dart                      # MaterialApp.router + Light/Dark ThemeData
+├── main.dart                     # Composition root (FlutterNativeSplash, EasyLocalization, ProviderScope DI)
+├── app.dart                      # MaterialApp.router + cached Light/Dark ThemeData
 ├── core/
-│   ├── debug/                    # Deterministic mock failure/empty/delay switches
+│   ├── debug/                    # Deterministic one-shot Mock API switches (zero random errors)
 │   ├── l10n/                     # Compile-time safe LocaleKeys
-│   ├── network/                  # ConnectivityService interface + connectivity_plus stream/check
-│   ├── router/                   # go_router configuration
+│   ├── network/                  # ConnectivityService interface + connectivity_plus implementation
+│   ├── router/                   # go_router configuration (/notices) with disposal hook
 │   ├── storage/                  # SharedPreferences provider
-│   ├── theme/                    # AppTheme + AppColorsExtension + AppSpacingExtension + AppThemeMode
-│   └── ui/                       # AppToast (floating feedback) + AppHaptics
+│   ├── theme/                    # AppTheme, AppColorsExtension, AppSpacingExtension, AppThemeMode
+│   └── ui/                       # AppToast (floating typed snackbar) & AppHaptics (zero-package haptics)
 └── features/
     └── notices/
-        ├── domain/               # @freezed Notice, enums, sealed NoticeFailure, NoticeRepository contract
+        ├── domain/               # @freezed Notice, enums, sealed NoticeFailure, abstract NoticeRepository
         ├── data/                 # NoticeDto, NoticeLocalStorage, NoticeDioInterceptor, NoticeMockAdapter, NoticeRepositoryImpl
-        └── presentation/         # @riverpod NoticeBoardNotifier, @freezed state, NoticesScreen & small const widgets
+        └── presentation/         # @riverpod NoticeBoardNotifier, @freezed state/events, NoticesScreen & modular widgets
 ```
 
-- **Strict Layer Isolation:** Neither `presentation/` nor `domain/` imports anything from `data/`. `noticeRepositoryProvider` is declared in `domain/` and bound to `NoticeRepositoryImpl` in `main.dart`.
-- **Test Pyramid (44 automated tests + device `integration_test`):**
-  - **Unit Tests:** Theme extensions, Localization key parity, Core services (`AppThemeMode`, `MockDebugController`, `AppToast`), Domain entities & failures, 12-notice JSON dataset schema, `NoticeDto` & corrupted-storage resilience, `NoticeDioInterceptor`, `NoticeMockAdapter`, `NoticeRepositoryImpl`, `NoticeBoardNotifier`, and `NoticeTimeFormatter`.
-  - **Widget Tests:** Loading skeleton, Error + Retry, Empty states, inline expansion + attachment chip, rollback toast, swipe + Undo, and 360dp Bangla dark mode.
-  - **Golden Tests (`test/goldens/`):** 8 pixel-exact PNG baselines (0px tolerance) covering Loading, Light, Expanded, Rollback Toast, Empty, All Caught Up, Error, and Dark Mode.
-  - **Integration Tests:** Full-stack headless E2E (`test/integration/notice_board_e2e_test.dart`) + Flutter `integration_test` (`integration_test/notice_board_integration_test.dart`).
+- **Strict Layer Isolation:** Neither `domain/` nor `presentation/` imports anything from `data/`. `noticeRepositoryProvider` is declared in `domain/` and bound to `NoticeRepositoryImpl` in `main.dart`.
+- **Automated Verification Pyramid (48 Tests + Device `integration_test`):**
+  - **Unit Tests:** Theme extensions & Dark Mode WCAG AA swipe contrast, EN/BN localization key parity, `AppThemeMode` persistence, `MockDebugController`, `AppToast`, `Notice` URL host validation, sealed `NoticeFailure` matching, 12-notice JSON dataset schema, `NoticeDto` & corrupted-storage fallback, `NoticeDioInterceptor`, `NoticeMockAdapter`, `NoticeRepositoryImpl`, `NoticeBoardNotifier` (optimistic updates, rollback collapse, double-tap & concurrent-mutation guards, idempotent undo, filter preservation across Error retry), and `NoticeTimeFormatter` (including out-of-range fallback).
+  - **Widget Tests:** Skeleton loading, Error + Retry recovery, Empty views (`No notices yet`, `You're all caught up`, and combined `Unread + Category`), inline expansion + attachment chip + launch failure fallback toast, rollback + Retry toast, swipe + Undo, and 360dp narrow-screen Bangla Dark Mode layout.
+  - **Golden Tests (`test/goldens/baselines/`):** 8 pixel-exact PNG baselines (0px diff tolerance) covering Loading, Light List, Expanded In Place, Rollback Toast, Empty, All Caught Up, Error, and Dark Mode.
+  - **Integration Tests:** Full-stack headless E2E (`test/integration/notice_board_e2e_test.dart`) covering cold-restart persistence + real-device Flutter `integration_test` (`integration_test/notice_board_integration_test.dart`).
 
 ---
 
 ## Key Decisions
 
-1. **Why Stale-While-Revalidate (SWR) Caching Was Intentionally Deferred (Spec Trade-Off):**
-   In a large-scale production feed, the ideal UX pattern is **Stale-While-Revalidate (SWR)** backed by a local database stream: (1) emit cached notices in `0ms` on launch, (2) revalidate silently in the background via Dio, and (3) persist fresh data to local storage so the UI updates automatically via stream. Here, however, the assessment brief explicitly requires verifying a **5-second skeleton loading state** on launch/fetch and an explicit **Offline Error State** when internet is turned off. Serving cached notices immediately on cold start would hide the 5-second skeleton and mask the offline Error State during review. Therefore, I persisted **read/unread flags** locally so read state always survives app restarts, while keeping the fetch lifecycle strictly spec-compliant—and would layer stream-based SWR + background revalidation in production.
-2. **5-second vs. 0.5-second Mock Delay:** The brief specifies 5s under *Loading State* and *Must have*, while *Mock API* mentions ~0.5s. Defaulted to **5 seconds** for strict loading verification, with a debug switch for `0.5s`.
-3. **Disabling Riverpod 3 Auto-Retry (`@Riverpod(retry: _noAutoRetry)`):** Caught via widget tests—Riverpod 3 automatically retries failed providers after 200ms by default, which auto-dismissed one-shot simulated load errors before the user could tap **Retry**.
-4. **Golden Visual Inspection Catch (AppBar Breathing Room):** Reviewing the generated golden PNGs revealed that placing 4 actions in `AppBar.actions` squeezed the `"Notices"` title on narrow phones. Moving Language & Dark Mode switches into the Preferences & Test Controls sheet restored an uncluttered AppBar faithful to the wireframe.
-5. **Pinned Expansion on the `Unread` Tab:** `pinnedVisibleIds` keeps a newly opened notice visible while expanded on the `Unread` filter so it does not vanish while the student reads it, while still decrementing the unread badge immediately.
-6. **Bidirectional Persistence (`Map<String, bool>`):** Stores explicit `id -> isRead` overrides with corrupted-JSON fallback so both unread → read and swipe-to-unread changes survive cold restarts cleanly.
+1. **Intentional Stale-While-Revalidate (SWR) Trade-Off vs. Spec Compliance:**
+   In a high-traffic production app, the optimal loading strategy is **Stale-While-Revalidate (SWR)** backed by a local database stream: (1) emit cached notices immediately (`0ms`), (2) silently revalidate via Dio in the background, and (3) persist fresh data so the UI updates reactively. Because this brief explicitly requires visually verifying a **5-second skeleton loading state** and an **Offline Error State** when internet is disabled, serving cached lists immediately on cold start would mask both states during evaluation. I therefore persisted **read/unread flags** locally so read state always survives app restarts while keeping the fetch lifecycle 100% faithful to the brief—and designed the repository boundary so stream-backed SWR can be layered in cleanly later.
+2. **5-Second vs. 0.5-Second Mock Delay:** The brief mentions `5s` under *Loading State* and *Must have*, and `~0.5s` under *Mock API*. Defaulted to **5 seconds** for strict loading verification, with a one-tap debug toggle to `0.5s`.
+3. **Disabling Riverpod 3 Default Auto-Retry (`@Riverpod(retry: _noAutoRetry)`):** Riverpod 3 automatically retries failed async providers after 200ms by default, which auto-dismissed simulated one-shot load failures before the user could see or tap **Retry**. Explicitly opting out keeps Error State deterministic until the user taps **Retry**.
+4. **Concurrency & Stale-Load Protection:** Added a monotonic `_loadGeneration` token across `build()`, `refresh()`, and `retry()` so a slow 5s initial load can never overwrite a faster user-triggered refresh, and guarded `markAllAsRead()` against concurrent in-flight single-item saves.
+5. **Golden-Driven UX & Accessibility Refinements:**
+   - Moving Language & Dark Mode toggles into the Preferences sheet kept the AppBar clean and faithful to the wireframe on 360dp phones.
+   - Dedicated `onSwipe` color token ensures >= 4.5:1 WCAG AA contrast on swipe actions in Dark Mode.
+   - `ExcludeSemantics` on the duplicate card title avoids double-reading titles in VoiceOver/TalkBack while preserving interactive attachment chip semantics.
+6. **Pinned Expansion on the `Unread` Tab:** Only the currently expanded notice stays pinned in `pinnedVisibleIds` so a student can finish reading an opened notice without it disappearing mid-read, while opening a second notice drops the first collapsed read card cleanly.
 
 ---
 
 ## What I Cut
 
-- **No backend server or API keys:** Strictly mock data per specification.
-- **No GraphQL or artificial pagination:** The spec defines a fixed 12-item REST contract (`{ server_time, notices }`); avoiding unnecessary abstractions keeps the code simple, readable, and faithful to the brief.
-- **No search bar or batch multi-select:** Preserves the calm, scannable single-screen wireframe mood.
+- **No backend server or API keys:** Strictly offline mock JSON + Dio adapter per brief.
+- **No GraphQL or artificial pagination:** The specification defines a 12-item REST contract (`{ server_time, notices }`); avoiding speculative complexity keeps the codebase clean, readable, and maintainable.
+- **No search bar or multi-select toolbar:** Preserves the calm, scannable single-screen wireframe hierarchy.
 
 ---
 
 ## What I Would Do With More Time
 
-- **Stream-backed Stale-While-Revalidate (SWR) cache** (local SQLite/Drift or Hive cache + background silent refresh with a subtle top sync indicator) for instant `0ms` warm launches at production scale.
-- **Offline mutation outbox queue** that automatically replays failed read/unread mutations when `connectivityStatusProvider` transitions back online.
-- **Cursor-based pagination** and `/notices?open=<id>` deep-linking via `go_router` for large real-world notice feeds.
-- **Relative timestamps** (`2h ago`, `Yesterday`) computed from full ISO-8601 timestamps against `server_time`.
-
----
-
-## Screenshots & 30-Second Screen Recording
-
-Reference pixel-exact golden renders are committed under `test/goldens/baselines/`. Place final phone screenshots and the 30-second screen recording in `docs/media/`:
-- `docs/media/01_loading_skeleton.png`
-- `docs/media/02_notices_light_en.png`
-- `docs/media/03_notices_expanded.png`
-- `docs/media/04_save_failed_rollback.png`
-- `docs/media/05_empty_no_notices.png`
-- `docs/media/06_empty_all_caught_up.png`
-- `docs/media/07_error_state.png`
-- `docs/media/08_notices_dark_bn.png`
-- `docs/media/demo_30s.mp4`
+- **Stream-backed Stale-While-Revalidate (SWR) cache** (Drift/SQLite or Hive + subtle background sync indicator) for instant `0ms` warm launches at production scale.
+- **Offline mutation outbox queue** that automatically replays pending read/unread mutations once `ConnectivityService.onConnectivityChanged` emits online.
+- **Cursor-based pagination** and deep-linking (`/notices?open=<id>`) via `go_router` for large real-world notice feeds.
+- **Relative timestamps** (`2h ago`, `Yesterday`) computed from ISO-8601 `published_at` timestamps relative to `server_time`.
