@@ -165,3 +165,9 @@ lib/
 - **Offline mutation outbox queue** that automatically replays pending read/unread mutations once `ConnectivityService.onConnectivityChanged` emits online.
 - **Cursor-based pagination** and deep-linking (`/notices?open=<id>`) via `go_router` for large real-world notice feeds.
 - **Relative timestamps** (`2h ago`, `Yesterday`) computed from ISO-8601 `published_at` timestamps relative to `server_time`.
+
+---
+
+## AI Usage Log
+
+All development prompts (in chronological order) along with manual code reviews, architectural trade-offs, and QA verification notes are documented in [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
