@@ -10,7 +10,7 @@ abstract final class AppRoutes {
 
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: AppRoutes.notices,
     routes: <RouteBase>[
       GoRoute(
@@ -21,4 +21,6 @@ GoRouter appRouter(Ref ref) {
     ],
     errorBuilder: (context, state) => const NoticesScreen(),
   );
+  ref.onDispose(router.dispose);
+  return router;
 }

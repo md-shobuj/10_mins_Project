@@ -32,8 +32,3 @@ final class ConnectivityPlusService implements ConnectivityService {
 ConnectivityService connectivityService(Ref ref) {
   return ConnectivityPlusService();
 }
-
-@riverpod
-Stream<bool> connectivityStatus(Ref ref) {
-  return ref.watch(connectivityServiceProvider).onConnectivityChanged;
-}

@@ -45,6 +45,7 @@ Dio noticeDio(Ref ref) {
         )
         ..httpClientAdapter = ref.watch(noticeMockAdapterProvider)
         ..interceptors.add(ref.watch(noticeDioInterceptorProvider));
+  ref.onDispose(dio.close);
   return dio;
 }
 

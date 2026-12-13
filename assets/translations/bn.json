@@ -33,8 +33,6 @@
   "snackbar_marked_unread": "অপঠিত হিসেবে চিহ্নিত হয়েছে",
   "snackbar_marked_all_read": "সব নোটিশ পঠিত হিসেবে চিহ্নিত হয়েছে",
   "snackbar_attachment_failed": "সংযুক্ত লিংকটি খোলা যায়নি",
-  "tooltip_language": "ভাষা পরিবর্তন",
-  "tooltip_theme": "থিম পরিবর্তন",
   "tooltip_debug": "পছন্দ ও টেস্ট কন্ট্রোল",
   "lang_switch_label": "EN",
   "debug_sheet_title": "পছন্দ ও টেস্ট কন্ট্রোল",

@@ -110,17 +110,21 @@ class NoticeCard extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                Text(
-                                  title,
-                                  style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(
-                                        color: isUnread
-                                            ? colors.textPrimary
-                                            : colors.textMuted,
-                                        fontWeight: isUnread
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
-                                      ),
+                                ExcludeSemantics(
+                                  child: Text(
+                                    title,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(
+                                          color: isUnread
+                                              ? colors.textPrimary
+                                              : colors.textMuted,
+                                          fontWeight: isUnread
+                                              ? FontWeight.w700
+                                              : FontWeight.w500,
+                                        ),
+                                  ),
                                 ),
                                 SizedBox(height: spacing.xxs),
                                 Text(
@@ -384,7 +388,7 @@ class _SwipeActionBackground extends StatelessWidget {
             isUnread
                 ? Icons.mark_email_read_rounded
                 : Icons.mark_email_unread_rounded,
-            color: colors.onAccent,
+            color: colors.onSwipe,
             size: 20,
           ),
           SizedBox(width: spacing.xs),
@@ -393,7 +397,7 @@ class _SwipeActionBackground extends StatelessWidget {
                 .tr(),
             style: Theme.of(
               context,
-            ).textTheme.labelLarge?.copyWith(color: colors.onAccent),
+            ).textTheme.labelLarge?.copyWith(color: colors.onSwipe),
           ),
         ],
       ),

@@ -54,8 +54,6 @@ final class _GoldenAssetLoader extends AssetLoader {
       'snackbar_marked_unread': 'Marked as unread',
       'snackbar_marked_all_read': 'All notices marked as read',
       'snackbar_attachment_failed': "Couldn't open attachment link",
-      'tooltip_language': 'Switch language',
-      'tooltip_theme': 'Switch theme',
       'tooltip_debug': 'Preferences & test controls',
       'lang_switch_label': 'বাংলা',
     };

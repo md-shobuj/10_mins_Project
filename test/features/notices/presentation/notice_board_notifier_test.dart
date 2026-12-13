@@ -181,6 +181,7 @@ void main() {
 
         final rolledBack = container.read(noticeBoardProvider).requireValue;
         expect(rolledBack.notices.first.isRead, isFalse);
+        expect(rolledBack.expandedNoticeId, isNull);
         expect(rolledBack.unreadCount, 2);
         expect(
           rolledBack.pendingFeedback,
@@ -279,12 +280,84 @@ void main() {
         );
         expect(afterSwipe.pendingFeedback, isA<SwipedReadEvent>());
 
-        await notifier.toggleReadBySwipe('n_2', emitUndoSnackbar: false);
+        await notifier.setReadStateForUndo(id: 'n_2', targetRead: false);
         final afterUndo = container.read(noticeBoardProvider).requireValue;
         expect(
           afterUndo.notices.firstWhere((n) => n.id == 'n_2').isRead,
           isFalse,
         );
+
+        // Calling undo again is idempotent and does not flip state back to read.
+        final callsBefore = fakeRepo.markUnreadCalls;
+        await notifier.setReadStateForUndo(id: 'n_2', targetRead: false);
+        expect(fakeRepo.markUnreadCalls, callsBefore);
+        expect(
+          container
+              .read(noticeBoardProvider)
+              .requireValue
+              .notices
+              .firstWhere((n) => n.id == 'n_2')
+              .isRead,
+          isFalse,
+        );
+      },
+    );
+
+    test(
+      'opening a second card on Unread tab drops the prior collapsed read card',
+      () async {
+        await container.read(noticeBoardProvider.future);
+        final notifier = container.read(noticeBoardProvider.notifier);
+
+        notifier.selectFilter(NoticeFilter.unread);
+        await notifier.onNoticeTapped('n_1');
+        expect(
+          container
+              .read(noticeBoardProvider)
+              .requireValue
+              .visibleNotices
+              .map((n) => n.id),
+          equals(<String>['n_1', 'n_2']),
+        );
+
+        await notifier.onNoticeTapped('n_2');
+        final afterSecond = container.read(noticeBoardProvider).requireValue;
+        expect(afterSecond.expandedNoticeId, 'n_2');
+        expect(
+          afterSecond.visibleNotices.map((n) => n.id),
+          equals(<String>['n_2']),
+        );
+      },
+    );
+
+    test(
+      'guards markAllAsRead while a single save is in flight and preserves filter across Error retry',
+      () async {
+        await container.read(noticeBoardProvider.future);
+        final completer = Completer<void>();
+        fakeRepo.markReadCompleter = completer;
+
+        final notifier = container.read(noticeBoardProvider.notifier);
+        final singleFuture = notifier.onNoticeTapped('n_1');
+
+        await notifier.markAllAsRead();
+        expect(fakeRepo.markAllCalls, 0);
+
+        completer.complete();
+        await singleFuture;
+
+        // Preserve active filter & category across pull-to-refresh error -> retry.
+        notifier.selectFilter(NoticeFilter.unread);
+        notifier.toggleCategory(NoticeCategory.classes);
+        fakeRepo.failNextFetch = true;
+        await notifier.refresh();
+        expect(container.read(noticeBoardProvider).hasError, isTrue);
+
+        final recovered = await notifier.retry();
+        expect(recovered, isTrue);
+        final postRetry = container.read(noticeBoardProvider).requireValue;
+        expect(postRetry.filter, NoticeFilter.unread);
+        expect(postRetry.selectedCategory, NoticeCategory.classes);
       },
     );
 
@@ -306,6 +379,10 @@ void main() {
         expect(
           NoticeTimeFormatter.formatPublishedTime('invalid', 'en'),
           'invalid',
+        );
+        expect(
+          NoticeTimeFormatter.formatPublishedTime('25:99:00', 'en'),
+          '25:99:00',
         );
         expect(NoticeTimeFormatter.localizeNumber(12, 'bn'), '১২');
       },

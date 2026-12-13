@@ -34,7 +34,7 @@ final class NoticeBoardNotifierProvider
 }
 
 String _$noticeBoardNotifierHash() =>
-    r'8bf8d3e99e88c97e1b109a5a3ceb02d711af5867';
+    r'2dd87273c4794a3c614e6eef42e2000d32132f1f';
 
 abstract class _$NoticeBoardNotifier extends $AsyncNotifier<NoticeBoardState> {
   FutureOr<NoticeBoardState> build();

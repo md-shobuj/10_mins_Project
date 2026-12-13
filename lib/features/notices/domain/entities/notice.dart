@@ -38,6 +38,9 @@ abstract class Notice with _$Notice {
     final url = attachmentUrl?.trim();
     if (url == null || url.isEmpty) return false;
     final uri = Uri.tryParse(url);
-    return uri != null && (uri.scheme == 'https' || uri.scheme == 'http');
+    return uri != null &&
+        (uri.scheme == 'https' || uri.scheme == 'http') &&
+        uri.hasAuthority &&
+        uri.host.isNotEmpty;
   }
 }

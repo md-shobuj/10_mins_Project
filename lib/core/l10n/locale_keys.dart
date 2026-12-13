@@ -34,8 +34,6 @@ abstract final class LocaleKeys {
   static const String snackbarMarkedUnread = 'snackbar_marked_unread';
   static const String snackbarMarkedAllRead = 'snackbar_marked_all_read';
   static const String snackbarAttachmentFailed = 'snackbar_attachment_failed';
-  static const String tooltipLanguage = 'tooltip_language';
-  static const String tooltipTheme = 'tooltip_theme';
   static const String tooltipDebug = 'tooltip_debug';
   static const String langSwitchLabel = 'lang_switch_label';
   static const String debugSheetTitle = 'debug_sheet_title';
@@ -93,8 +91,6 @@ abstract final class LocaleKeys {
     snackbarMarkedUnread,
     snackbarMarkedAllRead,
     snackbarAttachmentFailed,
-    tooltipLanguage,
-    tooltipTheme,
     tooltipDebug,
     langSwitchLabel,
     debugSheetTitle,

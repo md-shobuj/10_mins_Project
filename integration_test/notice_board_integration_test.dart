@@ -20,10 +20,17 @@ void main() {
 
     // 1. Verify skeleton loading remains visible during the 5-second delay.
     expect(find.byType(NoticeSkeletonList), findsOneWidget);
-    await tester.pump(const Duration(seconds: 2));
+    await Future<void>.delayed(const Duration(seconds: 2));
+    await tester.pump();
     expect(find.byType(NoticeSkeletonList), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 4));
+    // Poll cleanly on real wall-clock devices until the 5-second mock fetch finishes.
+    final deadline = DateTime.now().add(const Duration(seconds: 10));
+    while (find.byType(NoticeSkeletonList).evaluate().isNotEmpty &&
+        DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      await tester.pump();
+    }
     await tester.pumpAndSettle();
 
     expect(find.byType(NoticeSkeletonList), findsNothing);

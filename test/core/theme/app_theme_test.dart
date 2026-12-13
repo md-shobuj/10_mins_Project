@@ -35,6 +35,27 @@ void main() {
 
       expect(midColors.primary, isNotNull);
       expect(midSpacing.md, 18);
+      expect(AppTheme.light(), same(AppTheme.light()));
+      expect(AppTheme.dark(), same(AppTheme.dark()));
+
+      // Verify Dark Mode swipe text/icon meets WCAG AA contrast (>= 4.5:1)
+      // against both swipeReadBg and swipeUnreadBg.
+      double contrastRatio(Color fg, Color bg) {
+        final l1 = fg.computeLuminance();
+        final l2 = bg.computeLuminance();
+        final lighter = l1 > l2 ? l1 : l2;
+        final darker = l1 > l2 ? l2 : l1;
+        return (lighter + 0.05) / (darker + 0.05);
+      }
+
+      expect(
+        contrastRatio(colors!.onSwipe, colors.swipeReadBg),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        contrastRatio(colors.onSwipe, colors.swipeUnreadBg),
+        greaterThanOrEqualTo(4.5),
+      );
     });
   });
 }

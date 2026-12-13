@@ -50,6 +50,10 @@ void main() {
         );
         expect(invalidAttachment.hasAttachment, isFalse);
         expect(invalidAttachment.localizedAttachmentLabel('en'), isNull);
+
+        final emptyHostAttachment = notice.copyWith(attachmentUrl: 'https://');
+        expect(emptyHostAttachment.hasAttachment, isFalse);
+        expect(emptyHostAttachment.localizedAttachmentLabel('en'), isNull);
       },
     );
 

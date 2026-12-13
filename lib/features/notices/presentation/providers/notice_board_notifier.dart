@@ -14,34 +14,54 @@ Duration? _noAutoRetry(int retryCount, Object error) => null;
 @Riverpod(retry: _noAutoRetry)
 class NoticeBoardNotifier extends _$NoticeBoardNotifier {
   int _feedbackCounter = 0;
+  int _loadGeneration = 0;
   bool _isRefreshing = false;
+  NoticeFilter _lastFilter = NoticeFilter.all;
+  NoticeCategory? _lastCategory;
 
   @override
   Future<NoticeBoardState> build() async {
+    final generation = ++_loadGeneration;
     final repository = ref.watch(noticeRepositoryProvider);
     final notices = await repository.fetchNotices();
-    return NoticeBoardState(notices: notices);
+    final existing = state.asData?.value;
+    if (generation != _loadGeneration && existing != null) {
+      return existing;
+    }
+    return NoticeBoardState(
+      notices: notices,
+      filter: _lastFilter,
+      selectedCategory: _lastCategory,
+    );
   }
 
   /// Full reload showing skeleton loading state (used by Error Retry and Reset).
-  Future<void> retry() async {
-    if (_isRefreshing) return;
+  /// Returns `true` when the reload completed with data, `false` otherwise.
+  Future<bool> retry() async {
+    if (_isRefreshing) return false;
     _isRefreshing = true;
+    final generation = ++_loadGeneration;
     final previous = state.asData?.value;
+    if (previous != null) {
+      _lastFilter = previous.filter;
+      _lastCategory = previous.selectedCategory;
+    }
     state = const AsyncLoading<NoticeBoardState>();
     try {
       final notices = await ref.read(noticeRepositoryProvider).fetchNotices();
-      if (!ref.mounted) return;
+      if (!ref.mounted || generation != _loadGeneration) return false;
       state = AsyncData<NoticeBoardState>(
         NoticeBoardState(
           notices: notices,
-          filter: previous?.filter ?? NoticeFilter.all,
-          selectedCategory: previous?.selectedCategory,
+          filter: _lastFilter,
+          selectedCategory: _lastCategory,
         ),
       );
+      return true;
     } catch (error, stackTrace) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || generation != _loadGeneration) return false;
       state = AsyncError<NoticeBoardState>(error, stackTrace);
+      return false;
     } finally {
       _isRefreshing = false;
     }
@@ -52,19 +72,24 @@ class NoticeBoardNotifier extends _$NoticeBoardNotifier {
   Future<void> refresh() async {
     if (_isRefreshing) return;
     _isRefreshing = true;
+    final generation = ++_loadGeneration;
     final previous = state.asData?.value;
+    if (previous != null) {
+      _lastFilter = previous.filter;
+      _lastCategory = previous.selectedCategory;
+    }
     try {
       final notices = await ref.read(noticeRepositoryProvider).fetchNotices();
-      if (!ref.mounted) return;
+      if (!ref.mounted || generation != _loadGeneration) return;
       state = AsyncData<NoticeBoardState>(
         NoticeBoardState(
           notices: notices,
-          filter: previous?.filter ?? NoticeFilter.all,
-          selectedCategory: previous?.selectedCategory,
+          filter: _lastFilter,
+          selectedCategory: _lastCategory,
         ),
       );
     } catch (error, stackTrace) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || generation != _loadGeneration) return;
       state = AsyncError<NoticeBoardState>(error, stackTrace);
     } finally {
       _isRefreshing = false;
@@ -74,12 +99,15 @@ class NoticeBoardNotifier extends _$NoticeBoardNotifier {
   void selectFilter(NoticeFilter filter) {
     final current = state.asData?.value;
     if (current == null) return;
+    final nextCategory = filter == NoticeFilter.all
+        ? null
+        : current.selectedCategory;
+    _lastFilter = filter;
+    _lastCategory = nextCategory;
     state = AsyncData<NoticeBoardState>(
       current.copyWith(
         filter: filter,
-        selectedCategory: filter == NoticeFilter.all
-            ? null
-            : current.selectedCategory,
+        selectedCategory: nextCategory,
         expandedNoticeId: null,
         pinnedVisibleIds: const <String>{},
       ),
@@ -90,6 +118,7 @@ class NoticeBoardNotifier extends _$NoticeBoardNotifier {
     final current = state.asData?.value;
     if (current == null) return;
     final nextCategory = current.selectedCategory == category ? null : category;
+    _lastCategory = nextCategory;
     state = AsyncData<NoticeBoardState>(
       current.copyWith(
         selectedCategory: nextCategory,
@@ -128,18 +157,24 @@ class NoticeBoardNotifier extends _$NoticeBoardNotifier {
         current.isMarkingAll;
 
     if (alreadyReadOrInFlight) {
+      // Only keep the newly opened card pinned on the Unread tab so previously
+      // collapsed read cards do not linger in the Unread view.
+      final nextPinned =
+          current.filter == NoticeFilter.unread &&
+              current.pinnedVisibleIds.contains(id)
+          ? <String>{id}
+          : const <String>{};
       state = AsyncData<NoticeBoardState>(
-        current.copyWith(expandedNoticeId: id),
+        current.copyWith(expandedNoticeId: id, pinnedVisibleIds: nextPinned),
       );
       return;
     }
 
-    // Keep the newly opened card visible while on the Unread tab so the user
-    // can finish reading the expanded body before it disappears on collapse.
-    final nextPinned = Set<String>.from(current.pinnedVisibleIds);
-    if (current.filter == NoticeFilter.unread) {
-      nextPinned.add(id);
-    }
+    // Keep only the newly opened card visible while on the Unread tab so the
+    // user can read its expanded body while any previously collapsed card drops out.
+    final nextPinned = current.filter == NoticeFilter.unread
+        ? <String>{id}
+        : const <String>{};
 
     final nextInFlight = Set<String>.from(current.inFlightNoticeIds)..add(id);
     final optimisticNotices = _replaceReadFlag(current.notices, id, true);
@@ -195,6 +230,40 @@ class NoticeBoardNotifier extends _$NoticeBoardNotifier {
     );
   }
 
+  /// Idempotent undo target used by Swipe SnackBar UNDO actions so tapping
+  /// UNDO always restores the exact pre-swipe read flag rather than toggling.
+  Future<void> setReadStateForUndo({
+    required String id,
+    required bool targetRead,
+  }) async {
+    final current = state.asData?.value;
+    if (current == null) return;
+    if (current.inFlightNoticeIds.contains(id) || current.isMarkingAll) return;
+
+    final index = current.notices.indexWhere((n) => n.id == id);
+    if (index == -1 || current.notices[index].isRead == targetRead) return;
+
+    final nextInFlight = Set<String>.from(current.inFlightNoticeIds)..add(id);
+    final nextPinned = Set<String>.from(current.pinnedVisibleIds)..remove(id);
+
+    state = AsyncData<NoticeBoardState>(
+      current.copyWith(
+        notices: _replaceReadFlag(current.notices, id, targetRead),
+        inFlightNoticeIds: nextInFlight,
+        pinnedVisibleIds: nextPinned,
+        expandedNoticeId: current.expandedNoticeId == id
+            ? null
+            : current.expandedNoticeId,
+      ),
+    );
+
+    await _persistSingleReadState(
+      id: id,
+      targetRead: targetRead,
+      emitSwipeConfirmation: false,
+    );
+  }
+
   /// Bonus: Swipe to toggle read/unread with Undo and rollback protection.
   Future<void> toggleReadBySwipe(
     String id, {
@@ -229,11 +298,16 @@ class NoticeBoardNotifier extends _$NoticeBoardNotifier {
     );
   }
 
-  /// Optimistically marks every unread notice as read with double-tap guard
-  /// and targeted rollback (restores only notices that were unread before tap).
+  /// Optimistically marks every unread notice as read with double-tap guard,
+  /// single-save concurrency guard, and targeted rollback.
   Future<void> markAllAsRead() async {
     final current = state.asData?.value;
-    if (current == null || !current.hasUnread || current.isMarkingAll) return;
+    if (current == null ||
+        !current.hasUnread ||
+        current.isMarkingAll ||
+        current.inFlightNoticeIds.isNotEmpty) {
+      return;
+    }
 
     final previouslyUnreadIds = current.notices
         .where((n) => !n.isRead)
@@ -249,6 +323,9 @@ class NoticeBoardNotifier extends _$NoticeBoardNotifier {
         notices: optimisticNotices,
         isMarkingAll: true,
         pinnedVisibleIds: const <String>{},
+        expandedNoticeId: current.filter == NoticeFilter.unread
+            ? null
+            : current.expandedNoticeId,
       ),
     );
 
@@ -288,10 +365,12 @@ class NoticeBoardNotifier extends _$NoticeBoardNotifier {
     }
   }
 
-  Future<void> resetPersistedReadsAndReload() async {
+  /// Clears saved local read overrides and reloads initial mock flags.
+  /// Returns `true` if the reload succeeded.
+  Future<bool> resetPersistedReadsAndReload() async {
     await ref.read(noticeRepositoryProvider).resetPersistedReadStates();
-    if (!ref.mounted) return;
-    await retry();
+    if (!ref.mounted) return false;
+    return retry();
   }
 
   void clearPendingFeedback() {
@@ -348,9 +427,16 @@ class NoticeBoardNotifier extends _$NoticeBoardNotifier {
       final remainingPinned = Set<String>.from(latest.pinnedVisibleIds)
         ..remove(id);
 
+      // Collapse the rolled-back card on mark-read failure to match the
+      // wireframe and allow direct tap-to-retry in addition to the Retry toast.
+      final nextExpanded = targetRead && latest.expandedNoticeId == id
+          ? null
+          : latest.expandedNoticeId;
+
       state = AsyncData<NoticeBoardState>(
         latest.copyWith(
           notices: _replaceReadFlag(latest.notices, id, !targetRead),
+          expandedNoticeId: nextExpanded,
           inFlightNoticeIds: remainingInFlight,
           pinnedVisibleIds: remainingPinned,
           pendingFeedback: targetRead

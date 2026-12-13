@@ -80,6 +80,14 @@ class DebugControlsSheet extends ConsumerWidget {
                   ),
                   FilledButton.tonal(
                     key: const ValueKey<String>('language_toggle_button'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colors.primarySoft,
+                      foregroundColor: colors.primary,
+                      side: BorderSide(
+                        color: colors.borderUnread,
+                        width: spacing.borderThin,
+                      ),
+                    ),
                     onPressed: () {
                       AppHaptics.selection();
                       unawaited(

@@ -190,7 +190,7 @@ final class NoticeDioProvider extends $FunctionalProvider<Dio, Dio, Dio>
   }
 }
 
-String _$noticeDioHash() => r'b26cfe86852b6244badc3bc32a56dd7e8376fffc';
+String _$noticeDioHash() => r'59c2c67db8f7db355e9597f3d2e43e0bb6f85dd4';
 
 @ProviderFor(noticeRepositoryImpl)
 const noticeRepositoryImplProvider = NoticeRepositoryImplProvider._();

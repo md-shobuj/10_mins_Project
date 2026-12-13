@@ -3,17 +3,21 @@ import 'package:notice_101/core/theme/app_colors_extension.dart';
 import 'package:notice_101/core/theme/app_spacing_extension.dart';
 
 abstract final class AppTheme {
-  static ThemeData light() => _build(
+  static final ThemeData _lightTheme = _build(
     brightness: Brightness.light,
     colors: AppColorsExtension.light,
     spacing: AppSpacingExtension.standard,
   );
 
-  static ThemeData dark() => _build(
+  static final ThemeData _darkTheme = _build(
     brightness: Brightness.dark,
     colors: AppColorsExtension.dark,
     spacing: AppSpacingExtension.standard,
   );
+
+  static ThemeData light() => _lightTheme;
+
+  static ThemeData dark() => _darkTheme;
 
   static ThemeData _build({
     required Brightness brightness,

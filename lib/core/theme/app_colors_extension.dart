@@ -29,6 +29,7 @@ final class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     required this.chipInactiveBorder,
     required this.swipeReadBg,
     required this.swipeUnreadBg,
+    required this.onSwipe,
     required this.onAccent,
   });
 
@@ -55,6 +56,7 @@ final class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
   final Color chipInactiveBorder;
   final Color swipeReadBg;
   final Color swipeUnreadBg;
+  final Color onSwipe;
   final Color onAccent;
 
   static const AppColorsExtension light = AppColorsExtension(
@@ -81,6 +83,7 @@ final class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     chipInactiveBorder: Color(0xFFD0DFE5),
     swipeReadBg: Color(0xFF0891B2),
     swipeUnreadBg: Color(0xFF475569),
+    onSwipe: Color(0xFFFFFFFF),
     onAccent: Color(0xFFFFFFFF),
   );
 
@@ -108,6 +111,7 @@ final class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     chipInactiveBorder: Color(0xFF253D4A),
     swipeReadBg: Color(0xFF0E7490),
     swipeUnreadBg: Color(0xFF334155),
+    onSwipe: Color(0xFFF0F7FA),
     onAccent: Color(0xFF06161C),
   );
 
@@ -136,6 +140,7 @@ final class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
     Color? chipInactiveBorder,
     Color? swipeReadBg,
     Color? swipeUnreadBg,
+    Color? onSwipe,
     Color? onAccent,
   }) {
     return AppColorsExtension(
@@ -162,6 +167,7 @@ final class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       chipInactiveBorder: chipInactiveBorder ?? this.chipInactiveBorder,
       swipeReadBg: swipeReadBg ?? this.swipeReadBg,
       swipeUnreadBg: swipeUnreadBg ?? this.swipeUnreadBg,
+      onSwipe: onSwipe ?? this.onSwipe,
       onAccent: onAccent ?? this.onAccent,
     );
   }
@@ -205,6 +211,7 @@ final class AppColorsExtension extends ThemeExtension<AppColorsExtension> {
       swipeReadBg: Color.lerp(swipeReadBg, other.swipeReadBg, t) ?? swipeReadBg,
       swipeUnreadBg:
           Color.lerp(swipeUnreadBg, other.swipeUnreadBg, t) ?? swipeUnreadBg,
+      onSwipe: Color.lerp(onSwipe, other.onSwipe, t) ?? onSwipe,
       onAccent: Color.lerp(onAccent, other.onAccent, t) ?? onAccent,
     );
   }

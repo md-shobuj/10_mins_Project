@@ -134,16 +134,7 @@ class NoticesScreen extends ConsumerWidget {
               unawaited(ref.read(noticeBoardProvider.notifier).retry());
             },
             onResetReadsRequested: () {
-              unawaited(
-                ref
-                    .read(noticeBoardProvider.notifier)
-                    .resetPersistedReadsAndReload(),
-              );
-              AppToast.show(
-                context,
-                message: LocaleKeys.debugResetDone.tr(),
-                type: AppToastType.info,
-              );
+              unawaited(_resetReadsAndNotify(context, ref));
             },
           );
         },
@@ -151,10 +142,26 @@ class NoticesScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _resetReadsAndNotify(BuildContext context, WidgetRef ref) async {
+    final succeeded = await ref
+        .read(noticeBoardProvider.notifier)
+        .resetPersistedReadsAndReload();
+    if (!succeeded || !context.mounted) return;
+    AppToast.show(
+      context,
+      message: LocaleKeys.debugResetDone.tr(),
+      type: AppToastType.info,
+      triggerHaptic: false,
+    );
+  }
+
   Future<void> _openAttachment(BuildContext context, String rawUrl) async {
     AppHaptics.light();
-    final uri = Uri.tryParse(rawUrl);
-    if (uri == null || (uri.scheme != 'https' && uri.scheme != 'http')) {
+    final uri = Uri.tryParse(rawUrl.trim());
+    if (uri == null ||
+        (uri.scheme != 'https' && uri.scheme != 'http') ||
+        !uri.hasAuthority ||
+        uri.host.isEmpty) {
       if (!context.mounted) return;
       AppToast.show(
         context,
@@ -223,7 +230,7 @@ class NoticesScreen extends ConsumerWidget {
           type: AppToastType.success,
           actionLabel: LocaleKeys.actionUndo.tr(),
           onAction: () => unawaited(
-            notifier.toggleReadBySwipe(noticeId, emitUndoSnackbar: false),
+            notifier.setReadStateForUndo(id: noticeId, targetRead: false),
           ),
         );
       case SwipedUnreadEvent(:final noticeId):
@@ -233,7 +240,7 @@ class NoticesScreen extends ConsumerWidget {
           type: AppToastType.info,
           actionLabel: LocaleKeys.actionUndo.tr(),
           onAction: () => unawaited(
-            notifier.toggleReadBySwipe(noticeId, emitUndoSnackbar: false),
+            notifier.setReadStateForUndo(id: noticeId, targetRead: true),
           ),
         );
       case MarkedAllReadEvent():
@@ -291,7 +298,11 @@ class _NoticesBoardBody extends ConsumerWidget {
             onRefresh: notifier.refresh,
             child: visible.isEmpty
                 ? NoticeEmptyView(
-                    kind: boardState.filter == NoticeFilter.unread
+                    kind:
+                        boardState.selectedCategory != null &&
+                            boardState.hasUnread
+                        ? NoticeEmptyKind.noCategoryMatches
+                        : boardState.filter == NoticeFilter.unread
                         ? NoticeEmptyKind.allCaughtUp
                         : NoticeEmptyKind.noCategoryMatches,
                   )

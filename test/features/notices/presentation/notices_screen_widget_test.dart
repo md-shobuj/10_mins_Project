@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notice_101/core/storage/local_storage_provider.dart';
@@ -55,8 +56,6 @@ final class _InMemoryAssetLoader extends AssetLoader {
         'snackbar_marked_unread': 'অপঠিত হিসেবে চিহ্নিত হয়েছে',
         'snackbar_marked_all_read': 'সব নোটিশ পঠিত হিসেবে চিহ্নিত হয়েছে',
         'snackbar_attachment_failed': 'সংযুক্ত লিংকটি খোলা যায়নি',
-        'tooltip_language': 'ভাষা পরিবর্তন',
-        'tooltip_theme': 'থিম পরিবর্তন',
         'tooltip_debug': 'পছন্দ ও টেস্ট কন্ট্রোল',
         'lang_switch_label': 'EN',
       };
@@ -96,8 +95,6 @@ final class _InMemoryAssetLoader extends AssetLoader {
       'snackbar_marked_unread': 'Marked as unread',
       'snackbar_marked_all_read': 'All notices marked as read',
       'snackbar_attachment_failed': "Couldn't open attachment link",
-      'tooltip_language': 'Switch language',
-      'tooltip_theme': 'Switch theme',
       'tooltip_debug': 'Preferences & test controls',
       'lang_switch_label': 'বাংলা',
     };
@@ -414,6 +411,71 @@ void main() {
 
       expect(find.text('পরীক্ষার রুটিন প্রকাশিত হয়েছে'), findsOneWidget);
       expect(find.text('নতুন লাইভ ক্লাস যুক্ত হয়েছে'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'shows category empty view (not all-caught-up) when Unread + Category has no matches but other unreads exist',
+    (tester) async {
+      final repo = _WidgetTestNoticeRepository(notices: _sampleNotices());
+
+      await tester.pumpWidget(buildSubject(repo));
+      await tester.pumpAndSettle();
+
+      // Mark the Exams notice read while Classes notice remains unread.
+      await tester.tap(find.byKey(const ValueKey<String>('notice_card_n_1')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('filter_chip_unread')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('category_chip_exams')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('No notices in this category'), findsOneWidget);
+      expect(find.text("You're all caught up"), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'shows localized error toast when attachment launch fails gracefully',
+    (tester) async {
+      const urlChannel = MethodChannel('plugins.flutter.io/url_launcher');
+      var launchAttempted = false;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        urlChannel,
+        (call) async {
+          launchAttempted = true;
+          return false;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          urlChannel,
+          null,
+        ),
+      );
+
+      final repo = _WidgetTestNoticeRepository(notices: _sampleNotices());
+
+      await tester.pumpWidget(buildSubject(repo));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey<String>('notice_card_n_1')));
+      await tester.pumpAndSettle();
+
+      final chip = find.byKey(const ValueKey<String>('attachment_chip_n_1'));
+      expect(chip, findsOneWidget);
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+
+      expect(launchAttempted, isTrue);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text("Couldn't open attachment link"), findsOneWidget);
     },
   );
 }

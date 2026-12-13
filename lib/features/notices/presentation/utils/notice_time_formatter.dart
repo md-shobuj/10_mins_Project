@@ -25,7 +25,14 @@ abstract final class NoticeTimeFormatter {
 
     final hour24 = int.tryParse(parts[0]);
     final minute = int.tryParse(parts[1]);
-    if (hour24 == null || minute == null) return raw;
+    if (hour24 == null ||
+        minute == null ||
+        hour24 < 0 ||
+        hour24 > 23 ||
+        minute < 0 ||
+        minute > 59) {
+      return raw;
+    }
 
     final minutePadded = minute.toString().padLeft(2, '0');
     final isPm = hour24 >= 12;
