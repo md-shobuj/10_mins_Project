@@ -161,9 +161,10 @@ lib/
 
 ## What I Would Do With More Time
 
-- **Stream-backed Stale-While-Revalidate (SWR) cache** (Drift/SQLite or Hive + subtle background sync indicator) for instant `0ms` warm launches at production scale.
+- **Product Analytics & Reliability Telemetry:** Inject a vendor-agnostic `NoticeAnalytics` interface (no real API keys in this mock build; swappable to Firebase Analytics / Mixpanel / Amplitude in production) to measure student engagement and failure rates (`notice_opened` by category, `notice_attachment_tapped`, `notice_filter_changed`, `notice_mark_all_read`, `notice_save_rollback`, and `notice_load_error`) so PMs can track read-through rates and spot low-bandwidth pain points.
+- **Stream-backed Stale-While-Revalidate (SWR) cache** (Drift/SQLite + subtle background sync indicator + `ETag` conditional requests) for instant `0ms` warm launches and minimal mobile data usage.
 - **Offline mutation outbox queue** that automatically replays pending read/unread mutations once `ConnectivityService.onConnectivityChanged` emits online.
-- **Cursor-based pagination** and deep-linking (`/notices?open=<id>`) via `go_router` for large real-world notice feeds.
+- **Cursor-based pagination, urgent notice pinning & FCM deep-linking** (`/notices?open=<id>` via `go_router`) so students tapping a push notification land directly on the expanded notice.
 - **Relative timestamps** (`2h ago`, `Yesterday`) computed from ISO-8601 `published_at` timestamps relative to `server_time`.
 
 ---
